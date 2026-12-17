@@ -1,0 +1,11 @@
+*.exe
+*.dpapi
+*.log
+.env*
+*.pem
+*.key
+config.toml
+auth.json
+__pycache__/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fscm",
+  "version": "1.0.0",
+  "description": "使用已授权的 FSCM MCP 连接，查询产品、库存、采购和销售，预览并核验业务变更。首次使用时引导连接。",
+  "author": {
+    "name": "freeb.vip"
+  },
+  "homepage": "https://fscm.freeb.vip",
+  "repository": "https://github.com/freeb-vip/chatgpt-plugin",
+  "keywords": [
+    "FSCM",
+    "SKU",
+    "库存",
+    "采购",
+    "供应链",
+    "商品发布"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "FSCM",
+        "shortDescription": "查询库存与采购，管理产品和 SKU",
+        "longDescription": "用中文查询 FSCM 的产品、采购和库存，检查缺图、分析滞销或准备上架。使用当前工作空间的权限，批量变更可先汇总预览。",
+        "developerName": "freeb.vip",
+        "category": "Business & Operations",
+        "websiteURL": "https://fscm.freeb.vip",
+        "logo": "./assets/fscm.svg",
+        "composerIcon": "./assets/fscm.svg",
+        "defaultPrompt": [
+          "连接 FSCM，告诉我当前工作空间、授权到期时间和可用功能。只查询。",
+          "检查 FSCM 产品 B72 的 SKU 编码、缺图和泰语资料，列出缺项。",
+          "查 FSCM 库存金额最高的 30 个产品，标出最近 60 天没有销量的产品。"
+        ]
+      }
+    }
+  }
+}
