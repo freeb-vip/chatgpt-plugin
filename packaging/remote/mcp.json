@@ -1,14 +1,26 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "fscm": {
+    "fscm-oauth": {
       "type": "streamable-http",
       "url": "https://fscm.freeb.vip/api/mcp",
       "extensions": {
         "com.openai": {
           "auth": {
-            "type": "api_key",
-            "headerScheme": "bearer"
+            "type": "oauth",
+            "authorizationUrl": "https://fscm.freeb.vip/api/mcp/oauth/authorize",
+            "tokenUrl": "https://fscm.freeb.vip/api/mcp/oauth/token",
+            "registrationUrl": "https://fscm.freeb.vip/api/mcp/oauth/register",
+            "client": {
+              "mode": "dcr"
+            },
+            "baseScopes": [
+              "fscm.workspace"
+            ],
+            "defaultScopes": [
+              "fscm.workspace"
+            ],
+            "resource": "https://fscm.freeb.vip/api/mcp"
           }
         }
       }

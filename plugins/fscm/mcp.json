@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "fscm-oauth": {
+      "type": "streamable-http",
+      "url": "https://fscm.freeb.vip/api/mcp"
+    }
+  }
+}

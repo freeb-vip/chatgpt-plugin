@@ -1,0 +1,52 @@
+"""Read-only integration check for FSCM MCP and the packaged OAuth contract."""
+
+import json
+from pathlib import Path
+import unittest
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, build_opener
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGIN = "https://fscm.freeb.vip"
+MCP = ORIGIN + "/api/mcp"
+
+
+class RejectRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+class Discovery(unittest.TestCase):
+    def test_discovery(self):
+        desktop = json.loads((ROOT / "plugins/fscm/mcp.json").read_bytes())
+        with ZipFile(ROOT / "packages/fscm.zip") as archive:
+            package = json.loads(archive.read("mcp.json"))
+        remote = package["mcpServers"]["fscm-oauth"]
+        self.assertEqual(desktop["mcpServers"]["fscm-oauth"]["url"], MCP)
+        self.assertEqual(remote["url"], MCP)
+        auth = remote["extensions"]["com.openai"]["auth"]
+        self.assertEqual(auth["type"], "oauth")
+        self.assertEqual(auth["client"], {"mode": "dcr"})
+        http = build_opener(RejectRedirect())
+        with self.assertRaises(HTTPError) as error:
+            http.open(MCP, timeout=15)
+        self.assertEqual(error.exception.code, 401)
+        metadata_url = ORIGIN + "/.well-known/oauth-protected-resource/api/mcp"
+        self.assertIn(metadata_url, error.exception.headers.get("WWW-Authenticate", ""))
+        with http.open(metadata_url, timeout=15) as response:
+            resource = json.load(response)
+        self.assertEqual(resource["resource"], auth["resource"])
+        self.assertEqual(resource["authorization_servers"], [ORIGIN])
+        with http.open(ORIGIN + "/.well-known/oauth-authorization-server", timeout=15) as response:
+            server = json.load(response)
+        self.assertEqual(server["issuer"], ORIGIN)
+        self.assertTrue(server["authorization_response_iss_parameter_supported"])
+        self.assertEqual(server["code_challenge_methods_supported"], ["S256"])
+        self.assertIn("fscm.workspace", server["scopes_supported"])
+        for endpoint in ("authorization", "registration", "token"):
+            self.assertEqual(server[endpoint + "_endpoint"], auth[endpoint + "Url"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,4 +1,4 @@
-"""Build or verify the personal OpenAI package. Uses only the Python standard library."""
+"""Build or verify the FSCM OAuth plugin. Uses only the Python standard library."""
 
 import argparse
 import hashlib
@@ -9,10 +9,10 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins/fscm"
-REMOTE = ROOT / "packaging/remote/mcp.json"
 OUTPUT = ROOT / "packages/fscm.zip"
 FILES = (
     "plugin.json",
+    "mcp.json",
     "assets/fscm.svg",
     "assets/LICENSE",
     "skills/fscm/SKILL.md",
@@ -30,8 +30,8 @@ def require(condition, message):
 def load_files():
     # Only approved source files. Never archive the checkout or an installed client.
     files = {}
-    for name in (*FILES, "mcp.json"):
-        path = REMOTE if name == "mcp.json" else PLUGIN / name
+    for name in FILES:
+        path = PLUGIN / name
         require(path.resolve() == path and path.is_file(), f"Invalid source: {name}")
         files[name] = path.read_bytes()
         require(b"fscm_mcp_" not in files[name], f"Possible credential in {name}")
@@ -41,8 +41,7 @@ def load_files():
     entry = next(p for p in market["plugins"] if p["name"] == "fscm")
     require(market["name"] == "freeb" and manifest["name"] == "fscm", "Plugin ID changed")
     require(entry["source"] == {"source": "local", "path": "./plugins/fscm"}, "Wrong source")
-    require(not (PLUGIN / "mcp.json").exists() and not (PLUGIN / ".mcp.json").exists(),
-            "Desktop plugin must reuse the existing FSCM connection")
+    require(not (PLUGIN / ".mcp.json").exists(), "Unexpected legacy MCP connection")
     require(manifest["$schema"] == SCHEMA + "plugin.schema.json", "Wrong plugin schema")
     ui = manifest["extensions"]["com.openai"]["interface"]
     require(ui["category"] == entry["category"], "Category mismatch")
@@ -52,12 +51,30 @@ def load_files():
             all(0 < len(p.strip()) <= 128 for p in prompts), "Invalid prompts")
     for icon in ("logo", "composerIcon"):
         require(ui[icon].removeprefix("./") in files, "Missing icon")
+    # Desktop Codex discovers OAuth from the 401 challenge. The OpenAI ZIP
+    # declares DCR explicitly. Both variants must use the very same endpoint.
     require(json.loads(files["mcp.json"]) == {
         "$schema": SCHEMA + "mcp.schema.json",
-        "mcpServers": {"fscm": {
+        "mcpServers": {"fscm-oauth": {
+            "type": "streamable-http", "url": "https://fscm.freeb.vip/api/mcp",
+        }},
+    }, "Unexpected desktop MCP connection")
+    remote = ROOT / "packaging/remote/mcp.json"
+    require(remote.resolve() == remote, "Invalid remote source")
+    files["mcp.json"] = remote.read_bytes()
+    require(json.loads(files["mcp.json"]) == {
+        "$schema": SCHEMA + "mcp.schema.json",
+        "mcpServers": {"fscm-oauth": {
             "type": "streamable-http",
             "url": "https://fscm.freeb.vip/api/mcp",
-            "extensions": {"com.openai": {"auth": {"type": "api_key", "headerScheme": "bearer"}}},
+            "extensions": {"com.openai": {"auth": {
+                "type": "oauth", "client": {"mode": "dcr"},
+                "resource": "https://fscm.freeb.vip/api/mcp",
+                "authorizationUrl": "https://fscm.freeb.vip/api/mcp/oauth/authorize",
+                "tokenUrl": "https://fscm.freeb.vip/api/mcp/oauth/token",
+                "registrationUrl": "https://fscm.freeb.vip/api/mcp/oauth/register",
+                "baseScopes": ["fscm.workspace"], "defaultScopes": ["fscm.workspace"],
+            }}},
         }},
     }, "Unexpected endpoint, authentication or embedded credential")
     return files

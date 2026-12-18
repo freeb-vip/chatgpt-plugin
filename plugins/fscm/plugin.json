@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fscm",
-  "version": "1.0.0",
-  "description": "使用已授权的 FSCM MCP 连接，查询产品、库存、采购和销售，预览并核验业务变更。首次使用时引导连接。",
+  "version": "2.0.0",
+  "description": "通过 OAuth 登录 FSCM，直接使用插件内置 MCP 查询库存、管理产品和采购。权限随所选工作空间实时更新。",
   "author": {
     "name": "freeb.vip"
   },
@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "FSCM",
         "shortDescription": "查询库存与采购，管理产品和 SKU",
-        "longDescription": "用中文查询 FSCM 的产品、采购和库存，检查缺图、分析滞销或准备上架。使用当前工作空间的权限，批量变更可先汇总预览。",
+        "longDescription": "登录 FSCM，选择工作空间并授权，无需复制密钥。可核对产品和 SKU、分析库存与采购、预览发布和调价，按权限确认业务变更。",
         "developerName": "freeb.vip",
         "category": "Business & Operations",
         "websiteURL": "https://fscm.freeb.vip",

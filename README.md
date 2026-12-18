@@ -1,23 +1,23 @@
-# FSCM 供应链助手
+# FSCM 供应链助手 2.0
 
-在 Windows 版 Codex 中用中文查库存、做采购分析、检查 SKU 和维护产品。已有 FSCM 连接可直接复用。
+在支持插件和 MCP OAuth 的客户端里查库存、做采购分析、检查 SKU 和维护产品。插件自带 FSCM 连接，首次使用在浏览器登录并选择工作空间。无需 Windows 连接工具，也无需复制 Token。
 
-## 复制这段给本机 AI
+## 把这句话发给本机 Codex
 
 ```text
-帮我安装 https://github.com/freeb-vip/chatgpt-plugin 里的 FSCM 插件，复用已有连接，只查询工作空间和授权状态。如果还没连接，请给我一键连接入口。
+请从 https://github.com/freeb-vip/chatgpt-plugin 安装或更新 FSCM 插件 fscm@freeb 到 2.0。连接插件自带的 fscm-oauth，提示我在 FSCM 网页登录授权。完成后只读检查当前工作空间、授权到期时间和可用业务模块。
 ```
 
-第一次使用时，按下面两步完成授权。已连接的用户跳过第一步。
+1. 在支持安装插件的客户端中启用 **FSCM**。如果客户端没有自动打开浏览器，在插件或 MCP 连接设置中选择 **fscm-oauth → 登录**。
+2. 在 `https://fscm.freeb.vip` 登录，核对账号、授权对象和工作空间。**只有自己刚刚发起的连接才允许**。本机 Codex 将返回本机回环地址，ChatGPT 使用官方回调。授权有效期默认 24 小时，最长 7 天。
+3. 点 **允许并连接**，回到原客户端并新建对话。已有 Windows 连接时，可用下面这句明确指定插件。
 
-1. 登录 [FSCM → 连接本机 GPT](https://fscm.freeb.vip/user-center?tab=api-tokens&connect=codex)，核对工作空间，按页面提示下载并安装 **Windows 连接工具**。回到页面点 **一键连接**，允许打开 FSCM GPT，看到「连接已验证」。
-2. 完全退出并重开 Codex，在新对话中发送下面这句。
+> 只用 FSCM 插件的 fscm-oauth 调用 system_context，告诉我当前工作空间名称、编号、权限和授权到期时间。不要使用本机旧连接，不修改数据。
 
-> 连接 FSCM，告诉我当前工作空间、授权到期时间和可用功能。只查询。
-
-这段安装指令适用于能操作本机且有 Codex CLI 和 Git 的 AI。**只想直接查询**时，单独完成网页连接即可，插件会补充任务指引和示例。插件安装不会自动授予业务权限。网页版对话无法直接使用 Windows 本机保存的连接。
+每次连接只授权一个工作空间，账号可能拥有写入权限。授权过期后需重新连接。可在 [FSCM 个人中心 → API Token](https://fscm.freeb.vip/user-center?tab=api-tokens) 找到 **FSCM Plugin · OAuth** 并吊销。卸载插件不会自动吊销服务端凭据。
 
 ## 可以直接问
+
 
 | 要做什么 | 复制给 AI |
 | --- | --- |
@@ -27,20 +27,9 @@
 | 准备建档 | 根据附件预检 FSCM 产品 B72，按真实规格给出 SKU 编码与图片匹配表。如有重码先列出来，不提交。 |
 | 准备调价 | 在 FSCM 找出低于建议价的商品，汇总调价预览，等我确认后再执行。 |
 
-## 授权和断开
+## 手动安装与升级
 
-- 个人中心的通用连接继承当前用户在该工作空间的业务权限，可能包括写入。只处理少量产品时，可从「产品中心 → 勾选产品 → MCP 操作」连接。新品提案从「新品上架」连接。
-- Windows 连接默认 24 小时，可在网页选择 30 天或 6 个月。授权到期后重新连接。用同一 Windows 用户打开 Codex。
-- 客户端可能要求确认工具调用。高影响操作先展示清单，确认仅适用于该清单，原有业务审批仍生效。
-- 如需停用，到 [连接页面](https://fscm.freeb.vip/user-center?tab=api-tokens&connect=codex) 断开并核对凭据已吊销。仅卸载插件不会吊销授权。
-- 若插件已安装却找不到工具，先在连接页面检查状态，确认 Codex 彻底重启。已有有效连接时不要重复添加同一 MCP 服务。不要把 Token、配置或截图中的密钥发到对话里。
-
-## 其他安装方式
-
-<details>
-<summary>手动安装或更新 Codex 插件</summary>
-
-在带有 `codex plugin add` 命令的客户端运行。安装前先用 `codex plugin marketplace list` 检查来源，已有指向本仓库的 `freeb` 时跳过添加市场，来源不同请勿覆盖。已启用插件时复用即可。
+安装前运行 `codex plugin marketplace list`。如果已有同名来源，先核对地址，避免覆盖其他仓库。首次安装可执行以下命令。
 
 ```powershell
 codex plugin marketplace add https://github.com/freeb-vip/chatgpt-plugin.git
@@ -48,27 +37,21 @@ codex plugin add fscm@freeb
 codex plugin list --marketplace freeb
 ```
 
-更新来源用 `codex plugin marketplace upgrade freeb`。卸载插件用 `codex plugin remove fscm@freeb`。若版本不支持命令安装，可在支持仓库来源的桌面插件目录中选择 **Freeb · FSCM → FSCM** 安装。
+已安装 1.0 的用户可先执行 `codex plugin marketplace upgrade freeb`，随后检查插件版本并在客户端更新或重装插件。完全退出再重开客户端。原 Windows 工具注册的 `fscm` 保持独立，OAuth 不会读取或继承该授权。
 
-</details>
+[下载 OpenAI 插件 ZIP](https://github.com/freeb-vip/chatgpt-plugin/raw/refs/heads/main/packages/fscm.zip) 仅适用于开放私有插件导入和 OAuth 动态客户端注册的客户端。此仓库通过 GitHub 分发，尚未提交到公共插件目录。不同版本的 ChatGPT 可能没有导入入口。
 
-<details>
-<summary>个人远程插件包，适用于支持 OpenAI Bearer 密钥配置的客户端</summary>
+## 常见问题
 
-[下载个人插件 ZIP](https://github.com/freeb-vip/chatgpt-plugin/raw/refs/heads/main/packages/fscm.zip)。已经通过 Windows 连接的用户无需安装此包。
+- **安装后没有工具**。检查插件版本与启用状态，确认 `fscm-oauth` 已登录。若正在使用旧会话，重新打开客户端并新建对话。网页提示 Windows 工具连接成功只能说明旧连接状态。
+- **登录后没有回到原客户端**。保持发起连接的客户端运行，在同一台设备上完成登录。请求超过 10 分钟或回调失败时，从插件重新发起。不要分享授权页面地址、回调链接或验证码。
+- **权限不足**。先核对 `system_context` 返回的工作空间和凭据期限。授权继承账号的实时业务权限，正式发布、调价、库存调整、审批和删除等仍需先预览确认。
+- **只使用 Windows 连接工具**。可继续使用 [原连接页面](https://fscm.freeb.vip/user-center?tab=api-tokens&connect=codex) 和 [1.3.0 工具源码](windows/)。两种连接的有效期分别管理。
 
-1. 仅在支持**个人私有插件导入和独立密钥输入**的客户端导入 ZIP，核对服务为 `https://fscm.freeb.vip/api/mcp`。没有个人密钥输入框、只支持 OAuth 或要求共用凭据时，请停止，改用上面的 Windows 方式。
-2. 从 [个人中心 → API Token](https://fscm.freeb.vip/user-center?tab=api-tokens) 选择工作空间，在「复制 MCP」下拉菜单选择「复制标准 MCP 配置」。仅在本机安全查看，取 `Authorization` 中 `Bearer ` 后面的值，填入客户端专用密钥框。不要上传完整配置。此方式默认授权 24 小时，最长 7 天。
-3. 发出上面的连接检查指令。FSCM 从 MCP 凭据确定工作空间，无需手填工作空间 ID。授权过期后到原页面重新签发并替换。
+## 开发与验证
 
-此包采用 [OpenAI 的个人密钥声明](https://developers.openai.com/plugins/build/plugins#fixed-bearer-tokens-and-api-keys)，未包含任何访问凭据。只接受基础 Agent Plugins MCP Schema 的校验器可能拒绝 `extensions.com.openai`。当前通过 GitHub 分发，未上架 ChatGPT 公共目录。
-
-</details>
-
-## 源码与验证
-
-- [Windows 连接工具 1.3.0 与构建说明](windows/) 负责本机配对、Windows 加密存储与 Codex 配置。
-- [桌面插件 1.0.0](plugins/fscm/) 通过 [仓库市场](.agents/plugins/marketplace.json) 安装，包含 [FSCM 技能](plugins/fscm/skills/fscm/SKILL.md)，复用现有连接。
-- [远程配置](packaging/remote/mcp.json) 仅加入个人 ZIP。用 Python 3.9+ 运行 `python packaging/build.py` 重新打包，`python packaging/build.py --check` 校验提交的 ZIP 与源码一致。
-- 开发时可在仓库根目录用 `codex plugin marketplace add .` 加载本地来源。打包或修改技能后，先检查未连接时给出的引导，再用已授权账号在新会话运行只读检查。不要提交本地配置、密钥或业务数据。
-- 图标沿用 [FSCM 原始图标](https://github.com/freeb-vip/fscm/blob/2a7b2a8f4a444a2217f45102b1b4cdbaafa8a8e3/frontend/public/default-logo.svg) 并调整显示尺寸，见 [原许可](plugins/fscm/assets/LICENSE)。
+- [仓库市场](.agents/plugins/marketplace.json) 加载 [插件清单](plugins/fscm/plugin.json)、[MCP 服务](plugins/fscm/mcp.json) 和 [业务技能](plugins/fscm/skills/fscm/SKILL.md)。Codex 通过 MCP 的 401 挑战发现受保护资源和授权服务器。
+- [OpenAI 配置](packaging/remote/mcp.json) 用于 ZIP，显式声明授权端点、DCR、资源和授权范围。两个包均不含客户端密钥、登录凭据或本地执行脚本。参考 [OpenAI 插件打包规范](https://developers.openai.com/plugins/build/plugins)。
+- 使用 Python 3.9+ 执行 `python packaging/build.py` 和 `python packaging/build.py --check`，检查包与源文件一致。
+- 运行 `python tests/test_discovery.py` 核对生产服务的未登录挑战、资源、发行方和 OAuth 端点。该检查不签发凭据。授权后在新对话中按上面的只读提示词核对 `system_context` 和 `api_modules`，确认工具来源为 `fscm@freeb`。
+- 图标源自 [FSCM 原始图标](https://github.com/freeb-vip/fscm/blob/2a7b2a8f4a444a2217f45102b1b4cdbaafa8a8e3/frontend/public/default-logo.svg)，见 [原许可](plugins/fscm/assets/LICENSE)。
