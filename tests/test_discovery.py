@@ -31,6 +31,7 @@ class Discovery(unittest.TestCase):
         http = build_opener(RejectRedirect())
         with self.assertRaises(HTTPError) as error:
             http.open(MCP, timeout=15)
+        self.addCleanup(error.exception.close)
         self.assertEqual(error.exception.code, 401)
         metadata_url = ORIGIN + "/.well-known/oauth-protected-resource/api/mcp"
         self.assertIn(metadata_url, error.exception.headers.get("WWW-Authenticate", ""))
