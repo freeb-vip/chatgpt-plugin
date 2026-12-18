@@ -46,6 +46,10 @@ python scripts/connect_codex.py --update --switch-from-legacy
 
 [下载 OpenAI 插件 ZIP](https://github.com/freeb-vip/chatgpt-plugin/raw/refs/heads/main/packages/fscm.zip) 仅适用于开放私有插件导入和 OAuth 动态客户端注册的客户端。此仓库通过 GitHub 分发，尚未提交到公共插件目录。不同版本的 ChatGPT 可能没有导入入口。
 
+## 客户端只显示部分工具时
+
+授权成功后，部分客户端实际展示给模型的工具可能少于注册数量。可先问「FSCM 共有多少业务模块，其中有多少是我能用的？」。若可读但缺少完整授权上下文，插件只在已核对的当前空间继续只读查询。工作空间名称或到期时间无返回时会标为缺项，确切时间可到个人中心的访问凭据中核对。无需因缺少单个工具重复登录。
+
 ## 常见问题
 
 - **安装后没有工具**。检查插件版本与启用状态，确认 `fscm-oauth` 已登录。若正在使用旧会话，重新打开客户端并新建对话。网页提示 Windows 工具连接成功只能说明旧连接状态。

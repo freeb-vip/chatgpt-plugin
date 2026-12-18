@@ -133,7 +133,7 @@ def connect(home, args):
             "当前登录配置尚未启用 fscm@freeb。")
     state = inspect_server(switch)
     if state == "not_logged_in" and not (args.check or args.install_only):
-        print("请在 FSCM 官方授权页核对工作空间与有效期。完成后回到这里。", flush=True)
+        print("请核对 FSCM 官方授权页上的工作空间和时长。默认 24 小时，临时测试务必手动选 10 分钟再允许。", flush=True)
         command("mcp", "login", SERVER)
         state = inspect_server(switch)
     if args.install_only:
