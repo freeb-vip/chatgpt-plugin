@@ -1,18 +1,20 @@
-# FSCM 供应链助手 2.0
+# FSCM 供应链助手 2.1
 
 在支持插件和 MCP OAuth 的客户端里查库存、做采购分析、检查 SKU 和维护产品。插件自带 FSCM 连接，首次使用在浏览器登录并选择工作空间。无需 Windows 连接工具，也无需复制 Token。
 
-## 把这句话发给本机 Codex
+## 在日常 Codex 中连接一次
 
-```text
-请从 https://github.com/freeb-vip/chatgpt-plugin 安装或更新 FSCM 插件 fscm@freeb 到 2.0。连接插件自带的 fscm-oauth，提示我在 FSCM 网页登录授权。完成后只读检查当前工作空间、授权到期时间和可用业务模块。
-```
+把下面这句话发给平时登录 ChatGPT 的 Codex。安装和登录都在同一个 Windows 账号、同一个 Codex 配置中完成。
 
-1. 在支持安装插件的客户端中启用 **FSCM**。如果客户端没有自动打开浏览器，在插件或 MCP 连接设置中选择 **fscm-oauth → 登录**。
-2. 在 `https://fscm.freeb.vip` 登录，核对账号、授权对象和工作空间。**只有自己刚刚发起的连接才允许**。本机 Codex 将返回本机回环地址，ChatGPT 使用官方回调。授权有效期默认 24 小时，最长 7 天。
-3. 点 **允许并连接**，回到原客户端并新建对话。已有 Windows 连接时，可用下面这句明确指定插件。
+> 请从 https://github.com/freeb-vip/chatgpt-plugin 安装或升级 FSCM 插件到当前登录的 Codex。使用仓库的 scripts/connect_codex.py，沿用当前 CODEX_HOME。已有 Windows 连接时，在插件登录成功后停用受管的旧连接并保留原设置。引导我在 FSCM 网页核对工作空间和授权时间。不要复制密钥。
 
-> 只用 FSCM 插件的 fscm-oauth 调用 system_context，告诉我当前工作空间名称、编号、权限和授权到期时间。不要使用本机旧连接，不修改数据。
+1. 在 FSCM 官方登录页核对账号、回调对象和工作空间。仅允许自己刚刚发起的连接。本机客户端的回调指向本机。授权默认 24 小时，最长 7 天，测试可选 10 分钟。
+2. 点 **允许并连接**。回到原客户端，若插件刚安装，请重启 Codex。打开新对话，直接问下面的问题。无需选择插件、复制授权码或指定工具。
+3. 如果已有授权，安装工具会复用 Codex 的登录状态。授权到期后需再次登录。不要把测试配置里的登录文件复制到日常配置。
+
+> 帮我看看 FSCM 当前是哪个工作空间，系统版本和业务模块数量是多少？只查不改。
+
+> 请在 FSCM 取 SKU 列表第一页的第一条，确认有没有编码和关联产品编号，不显示编号。只查不改。
 
 每次连接只授权一个工作空间，账号可能拥有写入权限。授权过期后需重新连接。可在 [FSCM 个人中心 → API Token](https://fscm.freeb.vip/user-center?tab=api-tokens) 找到 **FSCM Plugin · OAuth** 并吊销。卸载插件不会自动吊销服务端凭据。
 
@@ -27,17 +29,20 @@
 | 准备建档 | 根据附件预检 FSCM 产品 B72，按真实规格给出 SKU 编码与图片匹配表。如有重码先列出来，不提交。 |
 | 准备调价 | 在 FSCM 找出低于建议价的商品，汇总调价预览，等我确认后再执行。 |
 
-## 手动安装与升级
+## 安装工具与升级
 
-安装前运行 `codex plugin marketplace list`。如果已有同名来源，先核对地址，避免覆盖其他仓库。首次安装可执行以下命令。
+从本仓库根目录执行以下命令。需要 Python 3.11+、Git 和支持 `codex plugin` 的 Codex CLI。不要设置新的 `CODEX_HOME`。使用自定义目录时，先核对安装程序输出的路径与日常客户端一致。
 
 ```powershell
-codex plugin marketplace add https://github.com/freeb-vip/chatgpt-plugin.git
-codex plugin add fscm@freeb
-codex plugin list --marketplace freeb
+python scripts/connect_codex.py --update --switch-from-legacy
 ```
 
-已安装 1.0 的用户可先执行 `codex plugin marketplace upgrade freeb`，随后检查插件版本并在客户端更新或重装插件。完全退出再重开客户端。原 Windows 工具注册的 `fscm` 保持独立，OAuth 不会读取或继承该授权。
+程序核对 ChatGPT 登录状态和官方 GitHub 来源，通过 Codex 命令安装 `fscm@freeb`，检查 `fscm-oauth`，需要时使用 `codex mcp login` 在浏览器授权。`--update` 更新已注册的官方市场。省略该参数时复用已启用的插件。`--switch-from-legacy` 只在 Codex 取得 OAuth 登录状态后，给识别出的受管 Windows 连接添加一行 `enabled = false # FSCM plugin OAuth`，不会删除凭据或修改审批规则。自定义连接冲突时程序会停止。回退时先在插件设置中停用 FSCM，再从旧配置块移除上述一行并重启客户端。旧连接的凭据须仍在有效期内。
+
+- `python scripts/connect_codex.py --install-only` 仅安装。若要在客户端内操作，请在同一配置中选择 **fscm-oauth → 登录**。登录后可重新执行带 `--switch-from-legacy` 的安装命令。
+- `python scripts/connect_codex.py --check` 只检查注册和登录状态，不会登录或发起业务调用。实际有效期和工作空间以首次在线查询为准。
+- 也可在同一配置中依次执行 `codex plugin marketplace add https://github.com/freeb-vip/chatgpt-plugin.git`、`codex plugin add fscm@freeb` 和 `codex mcp login fscm-oauth`。如果已注册同名市场先核对来源，已登录时跳过登录。
+- 原生验收时新开两个对话，分别使用上面的中文问题。检查工具归属为 `fscm@freeb` 的 `fscm-oauth`、两次都没有登录提示、查询结果来自真实系统。禁止把手工指定工具、注入工具或旧版连接的结果作为自动加载成功的证据。
 
 [下载 OpenAI 插件 ZIP](https://github.com/freeb-vip/chatgpt-plugin/raw/refs/heads/main/packages/fscm.zip) 仅适用于开放私有插件导入和 OAuth 动态客户端注册的客户端。此仓库通过 GitHub 分发，尚未提交到公共插件目录。不同版本的 ChatGPT 可能没有导入入口。
 
@@ -53,5 +58,5 @@ codex plugin list --marketplace freeb
 - [仓库市场](.agents/plugins/marketplace.json) 加载 [插件清单](plugins/fscm/plugin.json)、[MCP 服务](plugins/fscm/mcp.json) 和 [业务技能](plugins/fscm/skills/fscm/SKILL.md)。Codex 通过 MCP 的 401 挑战发现受保护资源和授权服务器。
 - [OpenAI 配置](packaging/remote/mcp.json) 用于 ZIP，显式声明授权端点、DCR、资源和授权范围。两个包均不含客户端密钥、登录凭据或本地执行脚本。参考 [OpenAI 插件打包规范](https://developers.openai.com/plugins/build/plugins)。
 - 使用 Python 3.9+ 执行 `python packaging/build.py` 和 `python packaging/build.py --check`，检查包与源文件一致。
-- 运行 `python tests/test_discovery.py` 核对生产服务的未登录挑战、资源、发行方和 OAuth 端点。该检查不签发凭据。授权后在新对话中按上面的只读提示词核对 `system_context` 和 `api_modules`，确认工具来源为 `fscm@freeb`。
+- 运行 `python -m unittest discover -s tests -v` 验证安装、迁移、冲突和授权复用，并核对生产服务的未登录挑战、资源、发行方和 OAuth 端点。该检查不签发凭据。授权后在新对话中按上面的只读提示词核对 `system_context` 和 `api_modules`，确认工具来源为 `fscm@freeb`。
 - 图标源自 [FSCM 原始图标](https://github.com/freeb-vip/fscm/blob/2a7b2a8f4a444a2217f45102b1b4cdbaafa8a8e3/frontend/public/default-logo.svg)，见 [原许可](plugins/fscm/assets/LICENSE)。

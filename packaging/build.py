@@ -16,6 +16,7 @@ FILES = (
     "assets/fscm.svg",
     "assets/LICENSE",
     "skills/fscm/SKILL.md",
+    "skills/fscm/agents/openai.yaml",
     "skills/fscm/references/changes.md",
     "skills/fscm/references/products.md",
 )
@@ -43,6 +44,8 @@ def load_files():
     require(entry["source"] == {"source": "local", "path": "./plugins/fscm"}, "Wrong source")
     require(not (PLUGIN / ".mcp.json").exists(), "Unexpected legacy MCP connection")
     require(manifest["$schema"] == SCHEMA + "plugin.schema.json", "Wrong plugin schema")
+    require(b"\n  allow_implicit_invocation: true\n" in files["skills/fscm/agents/openai.yaml"],
+            "FSCM skill must allow implicit invocation")
     ui = manifest["extensions"]["com.openai"]["interface"]
     require(ui["category"] == entry["category"], "Category mismatch")
     require(0 < len(ui["shortDescription"]) <= 30, "Invalid subtitle")

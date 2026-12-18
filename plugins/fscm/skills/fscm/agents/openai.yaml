@@ -1,0 +1,5 @@
+interface:
+  display_name: "FSCM"
+  short_description: "通过当前工作空间查询业务数据和维护产品"
+policy:
+  allow_implicit_invocation: true
