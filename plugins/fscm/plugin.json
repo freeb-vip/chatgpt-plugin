@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fscm",
-  "version": "2.1.1",
-  "description": "通过 OAuth 登录 FSCM，直接使用插件内置 MCP 查询库存、管理产品和采购。权限随所选工作空间实时更新。",
+  "version": "2.1.2",
+  "description": "复用 FSCM OAuth 连接，自动核对工作空间、环境和授权有效期，按当前权限查询库存、管理产品与采购。",
   "author": {
     "name": "freeb.vip"
   },
@@ -28,7 +28,7 @@
         "logo": "./assets/fscm.svg",
         "composerIcon": "./assets/fscm.svg",
         "defaultPrompt": [
-          "连接 FSCM，告诉我当前工作空间、授权到期时间和可用功能。只查询。",
+          "帮我查 FSCM 当前工作空间、运行环境、授权到期时间和可用业务模块数。只查询。",
           "检查 FSCM 产品 B72 的 SKU 编码、缺图和泰语资料，列出缺项。",
           "查 FSCM 库存金额最高的 30 个产品，标出最近 60 天没有销量的产品。"
         ]
