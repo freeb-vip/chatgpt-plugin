@@ -1,12 +1,26 @@
-# FSCM 供应链助手 2.1.2
+# FSCM 供应链助手 2.2.0
 
-在支持插件和 MCP OAuth 的客户端里查库存、做采购分析、检查 SKU 和维护产品。插件自带 FSCM 连接，首次使用在浏览器登录并选择工作空间。无需 Windows 连接工具，也无需复制 Token。
+在支持插件和 MCP OAuth 的客户端里查库存、做采购分析、检查 SKU 和维护产品。插件自带 FSCM 连接，首次使用在浏览器登录并选择工作空间。安装指令不含密钥。
+
+## 从 FSCM 页面开始
+
+进入「个人中心 → 访问凭据」，选择 Codex 或 WorkBuddy，点击「复制安装指令」，发送到对应客户端。已有有效授权可以继续用。首次登录时请本人核对账号、工作空间和有效期，点击「允许并连接」。复制不会授权、安装或提交业务修改。若 AI 没有安装权限，请按客户端提示操作。
+
+在「产品中心」可先勾选产品，再点击「复制插件任务」并发给已连接的客户端，附上具体要求。勾选限定本次任务目标，插件权限以工作空间授权为准。新建产品前取消勾选。在「新品上架」复制的任务只走预检与审核。两个入口都可在下拉菜单查看示例。
+
+## 在 WorkBuddy 中安装
+
+1. 从 FSCM 访问凭据的 WorkBuddy 安装帮助下载 [本地市场 ZIP](packages/fscm-workbuddy.zip)，完整解压并保留隐藏目录。
+2. 在「插件 → ＋ → 添加插件市场」选择包含 `.codebuddy-plugin/marketplace.json` 的解压根目录。安装并启用 freeb 中的 FSCM。仅支持 Git 地址的版本可在包含该清单的版本发布后添加本仓库。
+3. 连接插件中的 FSCM 服务，完成网页授权后新建对话，发送「请查询 FSCM 当前工作空间、环境和授权到期时间，只查不改」。如果该版本没有兼容的 OAuth 登录入口，先更新客户端，不要把密钥粘贴进聊天。安装成功和完成授权需分别核对。
+
+参考 [WorkBuddy 插件说明](https://www.codebuddy.cn/docs/workbuddy/Plugins) 和 [腾讯插件市场规范](https://www.codebuddy.cn/docs/cli/plugin-marketplaces)。
 
 ## 在日常 Codex 中连接一次
 
 把下面这句话发给平时登录 ChatGPT 的 Codex。安装和登录都在同一个 Windows 账号、同一个 Codex 配置中完成。
 
-> 请从 https://github.com/freeb-vip/chatgpt-plugin 安装或升级 FSCM 插件到当前登录的 Codex。使用仓库的 scripts/connect_codex.py，沿用当前 CODEX_HOME。已有 Windows 连接时，在插件登录成功后停用受管的旧连接并保留原设置。引导我在 FSCM 网页核对工作空间和授权时间。不要复制密钥。
+> 请从 https://github.com/freeb-vip/chatgpt-plugin 安装或升级 FSCM 插件到当前登录的 Codex。使用仓库的 scripts/connect_codex.py，沿用当前 CODEX_HOME。如检测到冲突，先告诉我，不要覆盖已有配置。引导我在 FSCM 网页核对工作空间和授权时间。不要复制密钥。
 
 1. 在 FSCM 官方登录页核对账号、回调对象和工作空间。仅允许自己刚刚发起的连接。本机客户端的回调指向本机。授权默认 24 小时，最长 7 天，测试可选 10 分钟。
 2. 点 **允许并连接**。回到原客户端，若插件刚安装，请重启 Codex。打开新对话，直接问下面的问题。无需选择插件、复制授权码或指定工具。
@@ -16,7 +30,7 @@
 
 > 请在 FSCM 生产环境取 SKU 列表第一页的第一条，确认有没有编码和关联产品编号，不显示编号。只查不改。
 
-每次连接只授权一个工作空间，账号可能拥有写入权限。授权过期后需重新连接。可在 [FSCM 个人中心 → API Token](https://fscm.freeb.vip/user-center?tab=api-tokens) 找到 **FSCM Plugin · OAuth** 并吊销。卸载插件不会自动吊销服务端凭据。
+每次连接只授权一个工作空间，账号可能拥有写入权限。授权过期后需重新连接。可在 [FSCM 个人中心 → 访问凭据](https://fscm.freeb.vip/user-center?tab=api-tokens) 找到 **FSCM Plugin · OAuth** 并吊销。卸载插件不会自动吊销服务端凭据。
 
 ## 可以直接问
 
@@ -52,15 +66,14 @@ python scripts/connect_codex.py --update --switch-from-legacy
 
 ## 常见问题
 
-- **安装后没有工具**。检查插件版本与启用状态，确认 `fscm-oauth` 已登录。若正在使用旧会话，重新打开客户端并新建对话。网页提示 Windows 工具连接成功只能说明旧连接状态。
+- **安装后没有工具**。检查插件版本与启用状态，确认 `fscm-oauth` 已登录。若正在使用旧会话，重新打开客户端并新建对话。
 - **登录后没有回到原客户端**。保持发起连接的客户端运行，在同一台设备上完成登录。请求超过 10 分钟或回调失败时，从插件重新发起。不要分享授权页面地址、回调链接或验证码。
 - **权限不足**。先核对 `system_context` 返回的工作空间和凭据期限。授权继承账号的实时业务权限，正式发布、调价、库存调整、审批和删除等仍需先预览确认。
-- **只使用 Windows 连接工具**。可继续使用 [原连接页面](https://fscm.freeb.vip/user-center?tab=api-tokens&connect=codex) 和 [1.3.0 工具源码](windows/)。两种连接的有效期分别管理。
 
 ## 开发与验证
 
 - [仓库市场](.agents/plugins/marketplace.json) 加载 [插件清单](plugins/fscm/plugin.json)、[MCP 服务](plugins/fscm/mcp.json) 和 [业务技能](plugins/fscm/skills/fscm/SKILL.md)。Codex 通过 MCP 的 401 挑战发现受保护资源和授权服务器。
 - [OpenAI 配置](packaging/remote/mcp.json) 用于 ZIP，显式声明授权端点、DCR、资源和授权范围。两个包均不含客户端密钥、登录凭据或本地执行脚本。参考 [OpenAI 插件打包规范](https://developers.openai.com/plugins/build/plugins)。
-- 使用 Python 3.9+ 执行 `python packaging/build.py` 和 `python packaging/build.py --check`，检查包与源文件一致。
+- 使用 Python 3.9+ 执行 `python packaging/build.py` 和 `python packaging/build.py --check`，检查包与源文件一致。使用 `--web /path/to/fscm/frontend` 同步或校验网页下载包，变更包时同步更新网页 `pluginInstall.ts` 中的 SHA-256。
 - 运行 `python -m unittest discover -s tests -v` 验证安装、迁移、冲突和授权复用，并核对生产服务的未登录挑战、资源、发行方和 OAuth 端点。该检查不签发凭据。授权后在新对话中按上面的只读提示词核对 `system_context` 和 `api_modules`，确认工具来源为 `fscm@freeb`。
 - 图标源自 [FSCM 原始图标](https://github.com/freeb-vip/fscm/blob/2a7b2a8f4a444a2217f45102b1b4cdbaafa8a8e3/frontend/public/default-logo.svg)，见 [原许可](plugins/fscm/assets/LICENSE)。

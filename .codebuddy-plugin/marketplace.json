@@ -1,0 +1,12 @@
+{
+  "name": "freeb",
+  "owner": { "name": "freeb.vip" },
+  "plugins": [
+    {
+      "name": "fscm",
+      "source": "./plugins/fscm",
+      "description": "连接 FSCM，查询库存、分析采购、管理商品与 SKU。",
+      "version": "2.2.0"
+    }
+  ]
+}

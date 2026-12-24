@@ -83,15 +83,35 @@ def load_files():
     return files
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Fail if the ZIP differs from source")
-    args = parser.parse_args()
-    files = load_files()
+def workbuddy_files(files):
+    """Bundle a self-contained local marketplace with the same skill and OAuth server."""
+    folder = ".codebuddy-plugin/"
+    manifest_path = folder + "plugin.json"
+    market_path = folder + "marketplace.json"
+    version = json.loads(files["plugin.json"])["version"]
+    manifest = (PLUGIN / manifest_path).read_bytes()
+    market = (ROOT / market_path).read_bytes()
+    meta, catalog = json.loads(manifest), json.loads(market)
+    require(meta["name"] == "fscm" and meta["version"] == version, "WorkBuddy version mismatch")
+    require(catalog["name"] == "freeb" and len(catalog["plugins"]) == 1, "Invalid WorkBuddy marketplace")
+    entry = catalog["plugins"][0]
+    require(entry["name"] == meta["name"] and entry["version"] == version
+            and entry["source"] == "./plugins/fscm", "Wrong WorkBuddy plugin")
+    # Use the desktop discovery flow. No OpenAI-specific extension or embedded secret.
+    local = {"plugins/fscm/" + key: data for key, data in files.items()
+             if key.startswith("skills/") and key.endswith(".md")}
+    return {
+        market_path: market,
+        "plugins/fscm/" + manifest_path: manifest,
+        "plugins/fscm/mcp.json": (PLUGIN / "mcp.json").read_bytes(),
+        **local,
+    }
+
+
+def archive(files):
     buffer = io.BytesIO()
     with ZipFile(buffer, "w") as package:
         for name, data in files.items():
-            # Fixed timestamp, platform and uncompressed data for reproducible builds.
             entry = ZipInfo(name)
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
@@ -100,13 +120,27 @@ def main():
         require(package.namelist() == list(files), "Invalid ZIP layout")
         for name, data in files.items():
             require(package.read(name) == data, f"Corrupt entry: {name}")
-    data = buffer.getvalue()
-    if args.check:
-        require(OUTPUT.read_bytes() == data, "Stale ZIP. Run python packaging/build.py")
-    else:
-        OUTPUT.parent.mkdir(exist_ok=True)
-        OUTPUT.write_bytes(data)
-    print(hashlib.sha256(data).hexdigest(), OUTPUT.name)
+    return buffer.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Fail if the ZIP differs from source")
+    parser.add_argument("--web", type=Path, help="FSCM frontend root to sync or check the WorkBuddy download")
+    args = parser.parse_args()
+    files = load_files()
+    buddy = archive(workbuddy_files(files))
+    outputs = {OUTPUT: archive(files), OUTPUT.with_name("fscm-workbuddy.zip"): buddy}
+    if args.web:
+        require((args.web / "src/components/AccessCredentials.vue").is_file(), "Wrong FSCM frontend directory")
+        outputs[args.web / "public/downloads/fscm-workbuddy.zip"] = buddy
+    for path, data in outputs.items():
+        if args.check:
+            require(path.read_bytes() == data, f"Stale ZIP: {path}")
+        else:
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_bytes(data)
+        print(hashlib.sha256(data).hexdigest(), path)
 
 
 if __name__ == "__main__":
