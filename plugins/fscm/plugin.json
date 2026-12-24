@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fscm",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "复用 FSCM OAuth 连接，自动核对工作空间、环境和授权有效期，按当前权限查询库存、管理产品与采购。",
   "author": {
     "name": "freeb.vip"

@@ -39,6 +39,11 @@ class WorkBuddyDistribution(unittest.TestCase):
             self.assertEqual(json.loads(wb.read(paths[2]))["mcpServers"], {
                 "fscm-oauth": {"type": "streamable-http", "url": "https://fscm.freeb.vip/api/mcp"}
             })
+            for doc in paths[3:5]:
+                text = wb.read(doc).decode()
+                for route in ("tool.proposal_context", "tool.sku_image_get", "tool.sku_image_history",
+                              "api_query", "api_describe", "api_call"):
+                    self.assertIn(route, text)
             guide = wb.read(paths[4]).decode()
             for tool in ("proposal_context", "proposal_preview", "proposal_submit", "proposal_task_get",
                          "catalog_sku_patch", "catalog_upload_complete", "catalog_commit", "catalog_verify"):

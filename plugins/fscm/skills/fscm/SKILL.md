@@ -5,6 +5,15 @@ description: 用户提到 FSCM 的查询或维护时使用。复用已有授权�
 
 # FSCM
 
+## 专用工具未显示时
+
+核对工作空间后，若客户端只列出部分工具，优先通过本连接的下列入口完成任务。不要把列表截断当作未授权，也不要改查后台管理接口。
+
+- 新品上架的审核开关和选品理由要求直接调用 api_query({"operation_id":"tool.proposal_context","body":{}})，读取 review_enabled、selection_reason_required、can_write。产品中心的 catalog_context 不能代替新品配置。
+- SKU 换图先查真实产品与 SKU 数值 ID，然后用 api_query 调 tool.sku_image_get、tool.sku_image_history，body 含 product_id 和 sku_id。只查询或检查权限时绝不执行生图、上传、采用或恢复。
+- 其他缺失的专用工具通过 api_search({"module":"tools","query":"名称或前缀"}) 查找，api_describe 的 operation_id 用 tool.原工具名。按 inputSchema 把原参数放在 body，按 recommended_tool 单项调用。只读用 api_query，普通写用 api_call（只在契约声明时传 request_id），返回原工具结果。高影响操作用 api_preview 和外层 request_id，展示预览，用户明确确认后再 api_confirm。不要重复执行已成功的调用。权限不足时停止对应操作。
+- 此规则不适用于 system_context，缺失时按下文使用 api_context。
+
 ## 自动识别业务问题
 
 用户提到 FSCM 或已明确的 FSCM 工作空间时，直接使用插件现有连接。无需 @ 插件、提供 Token、指定接口或先发连接指令。一次回复完成授权核对、业务查询和结果汇总。
