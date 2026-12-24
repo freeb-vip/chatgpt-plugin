@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fscm",
-  "version": "2.2.1",
-  "description": "复用 FSCM OAuth 连接，自动核对工作空间、环境和授权有效期，按当前权限查询库存、管理产品与采购。",
+  "version": "2.3.0",
+  "description": "复用 FSCM OAuth 连接，自动核对工作空间、环境和授权有效期，按当前权限查询库存、管理产品、跨店发布、在线商品图文与折扣价格。",
   "author": {
     "name": "freeb.vip"
   },
@@ -20,7 +20,7 @@
     "com.openai": {
       "interface": {
         "displayName": "FSCM",
-        "shortDescription": "查询库存与采购，管理产品和 SKU",
+        "shortDescription": "查库存采购，发布商品，修改在线图文与折扣价",
         "longDescription": "登录 FSCM，选择工作空间并授权，无需复制密钥。可核对产品和 SKU、分析库存与采购、预览发布和调价，按权限确认业务变更。",
         "developerName": "freeb.vip",
         "category": "Business & Operations",

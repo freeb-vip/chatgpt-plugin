@@ -1,7 +1,7 @@
 {
   "name": "fscm",
-  "version": "2.2.1",
-  "description": "使用 FSCM OAuth 授权，按当前工作空间的权限查询库存、分析采购和维护商品。",
+  "version": "2.3.0",
+  "description": "使用 FSCM OAuth 授权，按当前工作空间的权限查询库存、分析采购、跨店发布、维护在售商品图文与折扣价。",
   "author": { "name": "freeb.vip" },
   "homepage": "https://fscm.freeb.vip",
   "repository": "https://github.com/freeb-vip/chatgpt-plugin"

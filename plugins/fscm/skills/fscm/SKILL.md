@@ -1,9 +1,13 @@
 ---
 name: fscm
-description: 用户提到 FSCM 的查询或维护时使用。复用已有授权，先用 system_context 或等价的 api_context 核对工作空间、环境和期限，再直接处理。通过 FSCM MCP 查询产品和 SKU、库存金额、销量、采购补货、订单与利润，处理产品中心和新品上架任务、提案送审、图片和多语言资料，预览发布、调价和审批。仅在用户明确提到 FSCM 或上下文已明确业务系统时使用。
+description: 用户提到 FSCM 的查询或维护时使用。复用已有授权，先用 system_context 或等价的 api_context 核对工作空间、环境和期限，再直接处理。通过 FSCM MCP 查询产品和 SKU、库存金额、销量、采购补货、订单与利润，处理产品中心和新品上架任务、提案送审、图片和多语言资料，跨店发布、在线编辑商品主图、标题和 SKU 图片、修改折扣价、预览审批。仅在用户明确提到 FSCM 或上下文已明确业务系统时使用。
 ---
 
 # FSCM
+
+## 店铺发布和在线编辑
+
+用户说店铺、在售链接、Shopee、虾皮、TikTok、折扣价格时，核对连接后先读 [产品操作](references/products.md) 和 [预览与提交](references/changes.md)。新链接用 publication_shops、publication_links、publication_preview。已有链接用 online_product_search、online_product_get、online_price_get，纯折后价用 online_price_preview，标题、主图、SKU 图或组合修改用 online_product_preview。禁止用产品中心 sku_image_apply 代替店铺换图。若未列出专用工具，直接用 api_query({"operation_id":"tool.online_product_search","body":{"shop":"店铺关键词","query":"真实产品编码"}}) 等调用。严格按下文的 tool. 原名规则，查 api_describe 再写。一次展示同一链接的全部差异，等待用户明确确认后再提交，回读核验。
 
 ## 专用工具未显示时
 

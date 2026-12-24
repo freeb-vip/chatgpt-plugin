@@ -45,6 +45,14 @@ class WorkBuddyDistribution(unittest.TestCase):
                               "api_query", "api_describe", "api_call"):
                     self.assertIn(route, text)
             guide = wb.read(paths[4]).decode()
+            for tool in ("online_product_search", "online_price_preview", "online_product_preview",
+                         "publication_preview", "online_price_get", "online_product_get"):
+                self.assertIn(tool, guide)
+                self.assertIn(tool, wb.read(paths[3]).decode())
+            for term in ("main_image_asset_id", "main_image_position", "image_asset_id", "sale_price",
+                         "use_suggested", "expected_sale_price", "online_product_verify",
+                         "tool.online_price_update", "tool.online_product_update", "tool.publication_submit"):
+                self.assertIn(term, guide)
             for tool in ("proposal_context", "proposal_preview", "proposal_submit", "proposal_task_get",
                          "catalog_sku_patch", "catalog_upload_complete", "catalog_commit", "catalog_verify"):
                 self.assertIn(tool, guide)
