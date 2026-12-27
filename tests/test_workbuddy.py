@@ -19,6 +19,7 @@ class WorkBuddyDistribution(unittest.TestCase):
                 PREFIX + "skills/fscm/SKILL.md",
                 PREFIX + "skills/fscm/references/products.md",
                 PREFIX + "skills/fscm/references/changes.md",
+                PREFIX + "skills/fscm/references/supply.md",
             ]
             self.assertCountEqual(wb.namelist(), paths)
             for name in paths:
@@ -44,6 +45,10 @@ class WorkBuddyDistribution(unittest.TestCase):
                 for route in ("tool.proposal_context", "tool.sku_image_get", "tool.sku_image_history",
                               "api_query", "api_describe", "api_call"):
                     self.assertIn(route, text)
+            supply = wb.read(paths[6]).decode()
+            for term in ("purchase_order.submit.post", "supplier_order_tracking", "payment_bill_tracking",
+                         "consolidation_bill_summary", "api_confirm", "inventory_snapshot"):
+                self.assertIn(term, supply)
             guide = wb.read(paths[4]).decode()
             for tool in ("online_product_search", "online_price_preview", "online_product_preview",
                          "publication_preview", "online_price_get", "online_product_get"):

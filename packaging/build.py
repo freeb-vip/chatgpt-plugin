@@ -19,6 +19,7 @@ FILES = (
     "skills/fscm/agents/openai.yaml",
     "skills/fscm/references/changes.md",
     "skills/fscm/references/products.md",
+    "skills/fscm/references/supply.md",
 )
 SCHEMA = "https://agent-plugins.org/schemas/1.0.0/"
 
