@@ -18,6 +18,19 @@ class RejectRedirect(HTTPRedirectHandler):
 
 
 class Discovery(unittest.TestCase):
+    def test_client_formats(self):
+        desktop = json.loads((ROOT / "plugins/fscm/mcp.json").read_bytes())
+        with ZipFile(ROOT / "packages/fscm.zip") as archive:
+            self.assertIn("skills/fscm/SKILL.md", archive.namelist())
+            remote = json.loads(archive.read("mcp.json"))
+            self.assertEqual(archive.read("plugin.json"), (ROOT / "plugins/fscm/plugin.json").read_bytes())
+            self.assertEqual(archive.read("mcp.json"), (ROOT / "packaging/remote/mcp.json").read_bytes())
+        auth = remote["mcpServers"]["fscm-oauth"].pop("extensions")["com.openai"]["auth"]
+        self.assertEqual(remote, desktop)
+        self.assertEqual(auth["baseScopes"], ["fscm.workspace"])
+        self.assertEqual(auth["defaultScopes"], auth["baseScopes"])
+        self.assertEqual(auth["resource"], MCP)
+
     def test_discovery(self):
         desktop = json.loads((ROOT / "plugins/fscm/mcp.json").read_bytes())
         with ZipFile(ROOT / "packages/fscm.zip") as archive:
@@ -45,6 +58,8 @@ class Discovery(unittest.TestCase):
         self.assertTrue(server["authorization_response_iss_parameter_supported"])
         self.assertEqual(server["code_challenge_methods_supported"], ["S256"])
         self.assertIn("fscm.workspace", server["scopes_supported"])
+        self.assertIn("none", server["token_endpoint_auth_methods_supported"])
+        self.assertIn("authorization_code", server["grant_types_supported"])
         for endpoint in ("authorization", "registration", "token"):
             self.assertEqual(server[endpoint + "_endpoint"], auth[endpoint + "Url"])
 

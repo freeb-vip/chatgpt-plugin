@@ -127,13 +127,14 @@ def archive(files):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail if the ZIP differs from source")
-    parser.add_argument("--web", type=Path, help="FSCM frontend root to sync or check the WorkBuddy download")
+    parser.add_argument("--web", type=Path, help="FSCM frontend root to sync or check ChatGPT Work and WorkBuddy downloads")
     args = parser.parse_args()
     files = load_files()
     buddy = archive(workbuddy_files(files))
     outputs = {OUTPUT: archive(files), OUTPUT.with_name("fscm-workbuddy.zip"): buddy}
     if args.web:
         require((args.web / "src/components/AccessCredentials.vue").is_file(), "Wrong FSCM frontend directory")
+        outputs[args.web / "public/downloads/fscm.zip"] = outputs[OUTPUT]
         outputs[args.web / "public/downloads/fscm-workbuddy.zip"] = buddy
     for path, data in outputs.items():
         if args.check:

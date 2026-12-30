@@ -5,6 +5,12 @@ description: 用户提到 FSCM 的查询或维护时使用。复用已有授权�
 
 # FSCM
 
+## 先检查当前对话的工具
+
+在 ChatGPT Work 中使用当前 ChatGPT 工作空间已连接的 FSCM 应用，在 Codex 中使用已启用的 FSCM 插件。远程工具前缀可能是应用名或应用 ID，不要求名称含 fscm-oauth。先按工具名查找 system_context、api_context 和 api_query，核对它们来自同一官方 FSCM 连接。切勿从另一个客户端转移授权。
+
+如果只加载了本技能且没有任何 FSCM 工具，请说明当前对话没有业务连接。ChatGPT Work 请打开「插件 → FSCM → 连接」，完成 OAuth 并等待工具扫描；若没有此插件，导入完整的 FSCM 私有插件包，或通过「添加自定义 MCP 服务器」连接 https://fscm.freeb.vip/api/mcp，选择 OAuth 动态注册。受组织策略限制时联系管理员。不要在 Work 中安装 Codex CLI。已连接但缺少写工具时，报告当前限制，不用其他途径代为执行。
+
 ## 采购、仓库与财务
 
 在 FSCM 工作空间内遇到采购制单、生成厂家订单、进度跟踪、查库存、申请付款、集运费用或厂家对账，核对连接后读[采购和账单](references/supply.md)。先查真实对象和权限，区分仓库库存、在线库存和在途。跨模块任务分步检查，禁止将审批、付款或入库当作查询。
