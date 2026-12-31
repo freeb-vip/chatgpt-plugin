@@ -38,7 +38,7 @@
 
 ## 在 WorkBuddy 中安装
 
-1. 从 FSCM 访问凭据的 WorkBuddy 安装帮助下载 [本地市场 ZIP](packages/fscm-workbuddy.zip)，完整解压并保留隐藏目录。
+1. 从 FSCM 访问凭据的 WorkBuddy 安装帮助下载 [本地市场 ZIP](packages/fscm-workbuddy.zip)，对照同一页面的 SHA-256 校验原始 ZIP，通过后完整解压并保留隐藏目录。此校验值不适用于 GitHub 源码 ZIP 或在线市场。
 2. 在「插件 → ＋ → 添加插件市场」选择包含 `.codebuddy-plugin/marketplace.json` 的解压根目录。安装并启用 freeb 中的 FSCM。仅支持 Git 地址的版本可在包含该清单的版本发布后添加本仓库。
 3. 连接插件中的 FSCM 服务，完成网页授权后新建对话，发送「请查询 FSCM 当前工作空间、环境和授权到期时间，只查不改」。如果该版本没有兼容的 OAuth 登录入口，先更新客户端，不要把密钥粘贴进聊天。安装成功和完成授权需分别核对。
 
@@ -102,6 +102,6 @@ python scripts/connect_codex.py --update --switch-from-legacy
 
 - [仓库市场](.agents/plugins/marketplace.json) 加载 [插件清单](plugins/fscm/plugin.json)、[MCP 服务](plugins/fscm/mcp.json) 和 [业务技能](plugins/fscm/skills/fscm/SKILL.md)。Codex 通过 MCP 的 401 挑战发现受保护资源和授权服务器。
 - [OpenAI 配置](packaging/remote/mcp.json) 用于 ZIP，显式声明授权端点、DCR、资源和授权范围。两个包均不含客户端密钥、登录凭据或本地执行脚本。参考 [OpenAI 插件打包规范](https://developers.openai.com/plugins/build/plugins)。
-- 使用 Python 3.9+ 执行 `python packaging/build.py` 和 `python packaging/build.py --check`，检查包与源文件一致。使用 `--web /path/to/fscm/frontend` 同步或校验网页下载包，变更包时同步更新网页 `pluginInstall.ts` 中的 SHA-256。
+- 使用 Python 3.9+ 执行 `python packaging/build.py` 和 `python packaging/build.py --check`，检查包与源文件一致。使用 `--web /path/to/fscm/frontend` 同步或校验网页下载包。FSCM 网页构建会读取两份 ZIP 的版本，自动生成下载地址和 SHA-256，无需手填哈希。
 - 运行 `python -m unittest discover -s tests -v` 验证安装、迁移、冲突和授权复用，并核对生产服务的未登录挑战、资源、发行方和 OAuth 端点。该检查不签发凭据。授权后在新对话中按上面的只读提示词核对 `system_context` 和 `api_modules`，确认工具来源为 `fscm@freeb`。
 - 图标源自 [FSCM 原始图标](https://github.com/freeb-vip/fscm/blob/2a7b2a8f4a444a2217f45102b1b4cdbaafa8a8e3/frontend/public/default-logo.svg)，见 [原许可](plugins/fscm/assets/LICENSE)。
