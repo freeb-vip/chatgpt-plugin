@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fscm",
-  "version": "2.4.1",
-  "description": "复用 FSCM OAuth 连接，自动核对工作空间、环境和授权有效期，按当前权限查询库存、制作采购单、跟踪厂家订单、核对集运及付款账单、管理产品、跨店发布、在线商品图文与折扣价格。",
+  "version": "2.5.0",
+  "description": "复用 FSCM OAuth 连接，自动核对工作空间、环境和授权有效期，按当前权限查询库存、制作采购单、跟踪厂家订单、核对集运及付款账单、管理产品、商品搬家与跨店发布、在线商品图文与折扣价格。",
   "author": {
     "name": "freeb.vip"
   },
@@ -17,14 +17,15 @@
     "厂家订单",
     "集运账单",
     "付款进度",
-    "商品发布"
+    "商品发布",
+    "商品搬家"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "FSCM",
         "shortDescription": "查库存、制作采购单、跟踪厂家和账单、发布调价",
-        "longDescription": "登录 FSCM，选择工作空间并授权，无需复制密钥。可核对产品和 SKU、分析库存、制作采购单、跟踪厂家订单、核对付款和集运账单、预览发布和调价，按权限确认业务变更。",
+        "longDescription": "登录 FSCM，选择工作空间并授权，无需复制密钥。可核对产品和 SKU、分析库存、制作采购单、跟踪厂家订单、核对付款和集运账单、将已有商品搬到多家店铺、逐店生成新主图和标题、预览发布和调价，按权限确认业务变更。",
         "developerName": "freeb.vip",
         "category": "Business & Operations",
         "websiteURL": "https://fscm.freeb.vip",
